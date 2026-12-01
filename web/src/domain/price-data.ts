@@ -203,7 +203,7 @@ export function buildDailyTimeline(
 ): PriceRow[] {
   // Confirmation time orders decisions; observedAt remains the original source clock.
   const decisionTime = (row: PriceRow): string => row.correctedAt
-    || (row.sourceMethod === 'audited_correction' && row.confidence === 'USER_CONFIRMED'
+    || (row.sourceMethod === 'audited_correction' && ['USER_CONFIRMED', 'PRIOR_RETAINED'].includes(row.confidence ?? '')
       ? runCompletionTimes.get(row.runId) : null)
     || row.observedAt
   const dailyRows = rows.filter((row) => row.granularity === 'daily')
@@ -278,3 +278,4 @@ export function assignDailyWeekIds(dailyRows: PriceRow[], weeklyRows: PriceRow[]
     return { ...row, weekId: match?.[0] ?? appleWeekIdForDate(row.date) }
   })
 }
+
