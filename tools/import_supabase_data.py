@@ -389,6 +389,11 @@ def build_daily_snapshot_payload(
     completed_at = _local_iso(run.get("completed_at") or fallback_time)
     started_at = _local_iso(run.get("started_at") or fallback_time)
     period_start = dt.datetime.fromisoformat(completed_at).date().isoformat()
+    if run.get("reporting_date"):
+        reporting_date = dt.date.fromisoformat(str(run["reporting_date"]))
+        if reporting_date > dt.datetime.fromisoformat(completed_at).date():
+            raise ValueError("Reporting date cannot be after actual completion")
+        period_start = reporting_date.isoformat()
 
     payload = _empty_payload()
     products: dict[str, dict] = {}
